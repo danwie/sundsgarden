@@ -77,7 +77,7 @@ function App() {
         {books.map((book) => (
           <li key={book.id}>
             {book.title} by {book.author?.name ?? "Unknown author"} (
-            {book.published_year})
+            {book.published_year})<button>Delete</button>
           </li>
         ))}
       </ul>
