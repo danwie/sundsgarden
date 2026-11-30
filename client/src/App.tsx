@@ -49,6 +49,7 @@ function App() {
   }, []);
 
   const handleDelete = async (id: number) => {
+    if (!window.confirm("Are you sure?")) return;
     await axios.delete(`http://localhost:3000/books/${id}`);
     setBooks(books.filter((book) => book.id !== id));
   };
