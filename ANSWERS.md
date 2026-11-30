@@ -59,3 +59,13 @@ The id is unique. It is better to send it than to send a name. And you avoid mis
 **Question: Your book rules now live in two places: `src/schemas.ts` in the API and `client/src/schemas.ts` in the client. What could go wrong when someone changes one and forgets the other? Can you think of a way to keep them in one place?**
 
 The most important thing is that the server has the rules, so that nothing is created or changed by mistake. It is good that the client has the rules too, but it is not strictly necessary. The server should never trust data from the client, because the data can be altered or sent in with other tools. However, it is good to have the same validation on both the client and the server, because it gives a better user experience. If the rules differ, users can become frustrated when the system does not work as expected. Invalid data can end up in the database, but only if the server has too little validation, as my API has today. I suggest a shared Zod library used by both the client and the server, so that the rules are defined in one single place.
+
+## Exercise 5
+
+**Question: Explain what `books.filter((book) => book.id !== id)` does, step by step. Why do we make a new array instead of removing the book from the old one?**
+
+filter goes through every book in the list and creates a new list. In this case, we look at each book's id and compare it with the id we deleted. All books whose id does not match the deleted id are kept. We make a new array instead of changing the old one because React compares the old and the new array. If we change the old array, it is still the same array, so React does not see a change and the screen is not updated. With setBooks, we give React the new array.
+
+**Question: What happened when you deleted a book with a loan, and why? What should the user see on the page in that case?**
+
+I clicked Delete and got a question asking if I really wanted to delete the book. I answered yes, but the book did not disappear. The reason is that the book was already on loan. This should really have been clear directly in the list of books, or the list should not contain books that are on loan. But either way, I should have gotten an error message on the screen explaining that I cannot delete the book because it is on loan. I did not get any error message. I didn't get anything in Sentry, but I think it is because I have a ad blocker.
