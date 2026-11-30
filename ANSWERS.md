@@ -16,11 +16,9 @@ Vite is only needed while developing and building. The finished site does not ne
 
 ## Exercise 2
 
-### Exploring the response
+**Explore the object in the console, like in the video. Log `response.data`, then `response.data.data`. Which one is the list of books? Where do you find `total`? And where is the author's name?**
 
-`response.data` is the list of books. `response.data.data` is `undefined`, and there is no `total` in my response. My `GET /books` returns a plain array, because I did not do the optional pagination part (`page`, `limit`, `total`) in the earlier assignment. The author's name is inside each book object, in the field `Author` (change this if yours has a different name).
-
-The data is logged twice because React's `StrictMode` (in `main.tsx`) runs every effect twice in development, on purpose, to help find bugs. This does not happen in production.
+`response.data` is the list of books. `response.data.data` is `undefined`, and there is no `total` in my response. My `GET /books` returns a plain array, because I did not do the optional pagination part in the earlier assignment. The author's name is inside each book object, in the field `author`.
 
 **Question: In your own words: what is CORS, and why did the browser block the request? Why did the same request work fine in Postman?**
 
