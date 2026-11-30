@@ -50,6 +50,20 @@ function App() {
           <li key={author.id}>{author.name}</li>
         ))}
       </ul>
+      <form>
+        <input placeholder="Title" />
+        <input placeholder="Genre" />
+        <input type="number" placeholder="Published year" />
+        <select>
+          <option value="">Choose an author</option>
+          {authors.map((author) => (
+            <option key={author.id} value={author.id}>
+              {author.name}
+            </option>
+          ))}
+        </select>
+        <button type="submit">Add book</button>
+      </form>
     </div>
   );
 }
