@@ -69,3 +69,13 @@ filter goes through every book in the list and creates a new list. In this case,
 **Question: What happened when you deleted a book with a loan, and why? What should the user see on the page in that case?**
 
 I clicked Delete and got a question asking if I really wanted to delete the book. I answered yes, but the book did not disappear. The reason is that the book was already on loan. This should really have been clear directly in the list of books, or the list should not contain books that are on loan. But either way, I should have gotten an error message on the screen explaining that I cannot delete the book because it is on loan. I did not get any error message. I didn't get anything in Sentry, but I think it is because I have a ad blocker.
+
+## Exercise 6
+
+**Question: What's the difference between `PUT` and `PATCH`? What happens with `PUT` if the client forgets to send `genre`? And with `PATCH`?**
+
+PUT replaces all fields of the book, and PATCH changes only the fields that are sent. When I sent a PUT without genre, my API answered 400 Genre missing and nothing was saved. When I send a PATCH without genre, the genre is not changed. But other values that I send in are changed.
+
+**Question: Why does the edit form fit `PUT` better than `PATCH`? Can you think of a button on the page where `PATCH` would fit better?**
+
+The edit form always sends all four fields, so the whole book is replaced, which fits PUT. PATCH would fit better for a button that changes only one field.
