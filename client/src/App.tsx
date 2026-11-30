@@ -95,7 +95,34 @@ function App() {
         {books.map((book) => (
           <li key={book.id}>
             {editingId === book.id ? (
-              <span>Editing {book.title}</span>
+              <>
+                <input
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                />
+                <input
+                  value={editGenre}
+                  onChange={(e) => setEditGenre(e.target.value)}
+                />
+                <input
+                  type="number"
+                  value={editYear}
+                  onChange={(e) => setEditYear(e.target.value)}
+                />
+                <select
+                  value={editAuthorId}
+                  onChange={(e) => setEditAuthorId(e.target.value)}
+                >
+                  <option value="">Choose an author</option>
+                  {authors.map((author) => (
+                    <option key={author.id} value={author.id}>
+                      {author.name}
+                    </option>
+                  ))}
+                </select>
+                <button>Save</button>
+                <button onClick={() => setEditingId(null)}>Cancel</button>
+              </>
             ) : (
               <>
                 {book.title} by {book.author?.name ?? "Unknown author"} (
