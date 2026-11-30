@@ -34,6 +34,10 @@ function App() {
   const [genre, setGenre] = useState("");
   const [publishedYear, setPublishedYear] = useState("");
   const [authorId, setAuthorId] = useState("");
+  const [editTitle, setEditTitle] = useState("");
+  const [editGenre, setEditGenre] = useState("");
+  const [editYear, setEditYear] = useState("");
+  const [editAuthorId, setEditAuthorId] = useState("");
 
   const fetchBooks = async () => {
     const response = await axios.get("http://localhost:3000/books");
@@ -42,6 +46,13 @@ function App() {
   const fetchAuthors = async () => {
     const response = await axios.get("http://localhost:3000/authors");
     setAuthors(response.data);
+  };
+  const startEdit = (book: Book) => {
+    setEditingId(book.id);
+    setEditTitle(book.title);
+    setEditGenre(book.genre);
+    setEditYear(String(book.published_year));
+    setEditAuthorId(String(book.author_id ?? ""));
   };
 
   useEffect(() => {
@@ -83,9 +94,16 @@ function App() {
       <ul>
         {books.map((book) => (
           <li key={book.id}>
-            {book.title} by {book.author?.name ?? "Unknown author"} (
-            {book.published_year})
-            <button onClick={() => handleDelete(book.id)}>Delete</button>
+            {editingId === book.id ? (
+              <span>Editing {book.title}</span>
+            ) : (
+              <>
+                {book.title} by {book.author?.name ?? "Unknown author"} (
+                {book.published_year})
+                <button onClick={() => startEdit(book)}>Edit</button>
+                <button onClick={() => handleDelete(book.id)}>Delete</button>
+              </>
+            )}
           </li>
         ))}
       </ul>
