@@ -87,6 +87,21 @@ function App() {
     setAuthorId("");
   };
 
+  const handleSave = async (id: number) => {
+    const result = bookFormSchema.safeParse({
+      title: editTitle,
+      genre: editGenre,
+      published_year: editYear,
+      author_id: editAuthorId,
+    });
+    if (!result.success) {
+      return; // nothing is sent
+    }
+    await axios.put(`http://localhost:3000/books/${id}`, result.data);
+    await fetchBooks();
+    setEditingId(null);
+  };
+
   return (
     <div>
       <h1>Library</h1>
@@ -120,7 +135,7 @@ function App() {
                     </option>
                   ))}
                 </select>
-                <button>Save</button>
+                <button onClick={() => handleSave(book.id)}>Save</button>
                 <button onClick={() => setEditingId(null)}>Cancel</button>
               </>
             ) : (
