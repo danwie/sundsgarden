@@ -28,6 +28,7 @@ function App() {
   const [books, setBooks] = useState<Book[]>([]);
   const [authors, setAuthors] = useState<Author[]>([]);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   const [title, setTitle] = useState("");
   const [genre, setGenre] = useState("");
