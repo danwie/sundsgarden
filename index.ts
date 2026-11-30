@@ -120,9 +120,20 @@ app.put("/books/:id", async (req, res) => {
     return res.status(400).json({ error: "Id is not a number" });
   }
 
-  const { title, genre, published_year } = req.body;
+  const { title, genre, published_year, author_id } = req.body;
   if (!title || title === "") {
     return res.status(400).json({ error: "Title missing" });
+  }
+  if (!genre || genre === "") {
+    return res.status(400).json({ error: "Genre missing" });
+  }
+  if (!Number.isInteger(published_year)) {
+    return res.status(400).json({ error: "published_year must be a number" });
+  }
+  if (!Number.isInteger(author_id) || author_id <= 0) {
+    return res
+      .status(400)
+      .json({ error: "author_id must be a positive number" });
   }
 
   try {
@@ -130,11 +141,7 @@ app.put("/books/:id", async (req, res) => {
     if (!book) {
       return res.status(404).json(bookNotFound(id));
     }
-    await book.update({
-      title,
-      genre: genre ?? null,
-      published_year: published_year ?? null,
-    });
+    await book.update({ title, genre, published_year, author_id });
     res.json(book);
   } catch (error) {
     reportError(error, "books");
