@@ -29,3 +29,15 @@ CORS is a security rule in the browser. My client runs on `http://localhost:5173
 If allowed then any website could make requests to my API from a browser. Allowing only `http://localhost:5173` means that only my own frontend is trusted, which is safer. However, anyone can still make requests against my API using other kind of software, so it is not completely safe.
 
 When the frontend is put online, it will have a different web address, for example `https://mydomain.se`. I would have to change `origin` to that address.
+
+## Exercise 3
+
+**Question: Why does React need a `key` on every item in a list? Why is `book.id` a better key than the index, especially once you can delete books?**
+
+React needs a key to know which element in the list is which, so it can change the right place when the list changes. The index is not stable: if I delete the first book, all the books after it get a new index. This can mix up things like input values or an open edit form. an id stays the same for a book for as long as it exists.
+
+**Question: Explain in your own words what `useState` and `useEffect` do in this component. What would happen if you removed the empty array `[]` from `useEffect`?**
+
+`useState` gives the component a memory. The value is kept in memory as long as the page is open, and when I call `setBooks`, react draws the component with the new value. If the page is reloaded, the memory is emptied. Each tab of the same page has its own memory.
+
+`useEffect` tells React to run code after the component has been drawn. The empty array `[]` means: run once, when the component is loaded. Without it, the effect runs in a loop, because setBooks redraw the component every time. It is also possible to use [value], so that react runs the code when the page has been draw and if the value has changed. A downside to using useEffect is that the data arrives after the page has been drawn, so the user will notice a delay on the screen.
