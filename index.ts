@@ -5,9 +5,11 @@ import { ForeignKeyConstraintError } from "sequelize";
 import sequelize from "./sequelize.js";
 import { Book, Author, Member, Loan } from "./models/relations.js";
 import { reportError } from "./utils/reportError.js";
+import cors from "cors";
 
 const app = express();
 app.use(express.json());
+app.use(cors({ origin: "http://localhost:5173" }));
 
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
