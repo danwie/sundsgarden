@@ -18,6 +18,12 @@ type Author = {
 function App() {
   const [books, setBooks] = useState<Book[]>([]);
   const [authors, setAuthors] = useState<Author[]>([]);
+
+  const [title, setTitle] = useState("");
+  const [genre, setGenre] = useState("");
+  const [publishedYear, setPublishedYear] = useState("");
+  const [authorId, setAuthorId] = useState("");
+
   const fetchBooks = async () => {
     const response = await axios.get("http://localhost:3000/books");
     setBooks(response.data);
