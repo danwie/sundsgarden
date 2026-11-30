@@ -38,6 +38,21 @@ function App() {
     fetchAuthors();
   }, []);
 
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    await axios.post("http://localhost:3000/books", {
+      title,
+      genre,
+      published_year: Number(publishedYear),
+      author_id: Number(authorId),
+    });
+    await fetchBooks();
+    setTitle("");
+    setGenre("");
+    setPublishedYear("");
+    setAuthorId("");
+  };
+
   return (
     <div>
       <h1>Library</h1>
@@ -56,11 +71,24 @@ function App() {
           <li key={author.id}>{author.name}</li>
         ))}
       </ul>
-      <form>
-        <input placeholder="Title" />
-        <input placeholder="Genre" />
-        <input type="number" placeholder="Published year" />
-        <select>
+      <form onSubmit={handleSubmit}>
+        <input
+          placeholder="Title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <input
+          placeholder="Genre"
+          value={genre}
+          onChange={(e) => setGenre(e.target.value)}
+        />
+        <input
+          type="number"
+          placeholder="Published year"
+          value={publishedYear}
+          onChange={(e) => setPublishedYear(e.target.value)}
+        />
+        <select value={authorId} onChange={(e) => setAuthorId(e.target.value)}>
           <option value="">Choose an author</option>
           {authors.map((author) => (
             <option key={author.id} value={author.id}>
