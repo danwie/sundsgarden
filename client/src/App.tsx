@@ -48,6 +48,11 @@ function App() {
     fetchAuthors();
   }, []);
 
+  const handleDelete = async (id: number) => {
+    await axios.delete(`http://localhost:3000/books/${id}`);
+    setBooks(books.filter((book) => book.id !== id));
+  };
+
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const result = bookFormSchema.safeParse({
@@ -77,7 +82,8 @@ function App() {
         {books.map((book) => (
           <li key={book.id}>
             {book.title} by {book.author?.name ?? "Unknown author"} (
-            {book.published_year})<button>Delete</button>
+            {book.published_year})
+            <button onClick={() => handleDelete(book.id)}>Delete</button>
           </li>
         ))}
       </ul>
