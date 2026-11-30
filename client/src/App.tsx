@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { z } from "zod";
+import { bookFormSchema } from "./schemas";
 
 type Book = {
   id: number;
@@ -15,9 +17,17 @@ type Author = {
   name: string;
 };
 
+type FormErrors = {
+  title?: string[];
+  genre?: string[];
+  published_year?: string[];
+  author_id?: string[];
+};
+
 function App() {
   const [books, setBooks] = useState<Book[]>([]);
   const [authors, setAuthors] = useState<Author[]>([]);
+  const [errors, setErrors] = useState<FormErrors>({});
 
   const [title, setTitle] = useState("");
   const [genre, setGenre] = useState("");
@@ -40,12 +50,18 @@ function App() {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    await axios.post("http://localhost:3000/books", {
+    const result = bookFormSchema.safeParse({
       title,
       genre,
-      published_year: Number(publishedYear),
-      author_id: Number(authorId),
+      published_year: publishedYear,
+      author_id: authorId,
     });
+    if (!result.success) {
+      setErrors(z.flattenError(result.error).fieldErrors);
+      return; // nothing is sent
+    }
+    setErrors({});
+    await axios.post("http://localhost:3000/books", result.data);
     await fetchBooks();
     setTitle("");
     setGenre("");
@@ -77,17 +93,29 @@ function App() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
+        {errors.title && (
+          <span style={{ color: "red" }}>{errors.title[0]}</span>
+        )}
+
         <input
           placeholder="Genre"
           value={genre}
           onChange={(e) => setGenre(e.target.value)}
         />
+        {errors.genre && (
+          <span style={{ color: "red" }}>{errors.genre[0]}</span>
+        )}
+
         <input
           type="number"
           placeholder="Published year"
           value={publishedYear}
           onChange={(e) => setPublishedYear(e.target.value)}
         />
+        {errors.published_year && (
+          <span style={{ color: "red" }}>{errors.published_year[0]}</span>
+        )}
+
         <select value={authorId} onChange={(e) => setAuthorId(e.target.value)}>
           <option value="">Choose an author</option>
           {authors.map((author) => (
@@ -96,6 +124,10 @@ function App() {
             </option>
           ))}
         </select>
+        {errors.author_id && (
+          <span style={{ color: "red" }}>{errors.author_id[0]}</span>
+        )}
+
         <button type="submit">Add book</button>
       </form>
     </div>
