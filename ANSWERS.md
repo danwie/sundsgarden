@@ -41,3 +41,21 @@ React needs a key to know which element in the list is which, so it can change t
 `useState` gives the component a memory. The value is kept in memory as long as the page is open, and when I call `setBooks`, react draws the component with the new value. If the page is reloaded, the memory is emptied. Each tab of the same page has its own memory.
 
 `useEffect` tells React to run code after the component has been drawn. The empty array `[]` means: run once, when the component is loaded. Without it, the effect runs in a loop, because setBooks redraw the component every time. It is also possible to use [value], so that react runs the code when the page has been draw and if the value has changed. A downside to using useEffect is that the data arrives after the page has been drawn, so the user will notice a delay on the screen.
+
+## Exercise 4
+
+**Try `setBooks([...books, response.data])` instead and see what happens to the author's name.**
+
+Await fetchBooks() fetches the whole list again from GET /books, and the author is included. setBooks only stores the response from the POST, and that response does not include the author.
+
+**Question: What does `event.preventDefault()` do? Remove it and test. What happens, and why?**
+
+When I submitted the form, the whole page reloaded. A question mark appeared in the URL. The book was not saved in the database. The form was emptied. preventDefault() turns off the default behaviour. When on, both the default behaviour and our custom behaviour is run. But the page reload is quick, so the book isn't saved.
+
+**Question: Why does the dropdown use the author's `id` as value and not the name? What could go wrong if the user typed the `author_id` by hand?**
+
+The id is unique. It is better to send it than to send a name. And you avoid misspellings and other mistakes if the list with ids is created automatically. If the author_id is typed by hand, the book may not be created at all (400 error).
+
+**Question: Your book rules now live in two places: `src/schemas.ts` in the API and `client/src/schemas.ts` in the client. What could go wrong when someone changes one and forgets the other? Can you think of a way to keep them in one place?**
+
+The most important thing is that the server has the rules, so that nothing is created or changed by mistake. It is good that the client has the rules too, but it is not strictly necessary. The server should never trust data from the client, because the data can be altered or sent in with other tools. However, it is good to have the same validation on both the client and the server, because it gives a better user experience. If the rules differ, users can become frustrated when the system does not work as expected. Invalid data can end up in the database, but only if the server has too little validation, as my API has today. I suggest a shared Zod library used by both the client and the server, so that the rules are defined in one single place.
