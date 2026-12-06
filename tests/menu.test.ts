@@ -84,5 +84,47 @@ describe("E2 · POST /api/menu", () => {
 });
 
 describe("E3 · GET /api/menu with filters", () => {
-  it.todo("filters by category");
+  it("returns only main courses with ?category=MAIN", async () => {
+    const res = await request(app).get("/api/menu").query({ category: "MAIN" });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(2);
+    expect(res.body.map((d: { id: number }) => d.id)).toEqual([2, 3]);
+  });
+
+  it("returns only vegetarian dishes with ?vegetarian=true", async () => {
+    const res = await request(app).get("/api/menu").query({ vegetarian: "true" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.map((d: { id: number }) => d.id)).toEqual([3, 4]);
+  });
+
+  it("combines both filters", async () => {
+    const res = await request(app)
+      .get("/api/menu")
+      .query({ category: "MAIN", vegetarian: "true" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.map((d: { id: number }) => d.id)).toEqual([3]);
+  });
+
+  it("returns 200 with an empty list when nothing matches", async () => {
+    const res = await request(app)
+      .get("/api/menu")
+      .query({ category: "STARTER", vegetarian: "true" });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  it.each([
+    ["category=SNACK", { category: "SNACK" }, "category"],
+    ["vegetarian=yes", { vegetarian: "yes" }, "vegetarian"],
+  ])("rejects the invalid filter %s with 400", async (_label, query, field) => {
+    const res = await request(app).get("/api/menu").query(query);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe("Validation failed");
+    expect(Object.keys(res.body.issues)).toEqual([field]);
+  });
 });
