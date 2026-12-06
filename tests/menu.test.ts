@@ -67,6 +67,20 @@ describe("E2 · POST /api/menu", () => {
     expect(res.status).toBe(200);
     expect(res.body).toHaveLength(5);
   });
+
+  it.each([
+    ["a negative price", { ...newDish, price: -5 }, "price"],
+    ["a price sent as text", { ...newDish, price: "210" }, "price"],
+    ["a price with decimals", { ...newDish, price: 99.5 }, "price"],
+    ["an unknown category", { ...newDish, category: "SNACK" }, "category"],
+    ["a name with only spaces", { ...newDish, name: "   " }, "name"],
+  ])("rejects %s with 400", async (_label, body, field) => {
+    const res = await request(app).post("/api/menu").send(body);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe("Validation failed");
+    expect(Object.keys(res.body.issues)).toEqual([field]);
+  });
 });
 
 describe("E3 · GET /api/menu with filters", () => {
