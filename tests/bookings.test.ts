@@ -127,5 +127,86 @@ describe('M2 · double bookings and cancelling', () => {
 })
 
 describe('M3 · PATCH /api/bookings/:id', () => {
-  it.todo('changes only the fields that were sent')
+  it('changes only partySize and keeps every other field the same', async () => {
+    const res = await request(app).patch('/api/bookings/1').send({ partySize: 5 })
+
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({
+      id: 1,
+      guestName: 'Andersson',
+      partySize: 5,
+      date: '2026-12-24',
+      time: '19:00',
+      tableId: 2,
+      status: 'CONFIRMED',
+    })
+    expect(() => BookingSchema.parse(res.body)).not.toThrow()
+  })
+
+  it('saves the change: a GET afterwards shows it', async () => {
+    await request(app).patch('/api/bookings/1').send({ partySize: 5 }).expect(200)
+
+    const res = await request(app).get('/api/bookings/1')
+
+    expect(res.status).toBe(200)
+    expect(res.body.partySize).toBe(5)
+  })
+
+  it('does not conflict with itself when only partySize changes', async () => {
+    const res = await request(app).patch('/api/bookings/1').send({ partySize: 6 })
+
+    expect(res.status).toBe(200)
+  })
+
+  it('rejects moving into a taken slot with 409 and changes nothing', async () => {
+    // Lind (id 2) is on table 1 at 17:00. Move her to Andersson's table 2 at 19:00.
+    const res = await request(app).patch('/api/bookings/2').send({ tableId: 2, time: '19:00' })
+
+    expect(res.status).toBe(409)
+    expect(res.body).toEqual({ error: 'That table is already booked at that time' })
+
+    const after = await request(app).get('/api/bookings/2')
+    expect(after.body).toMatchObject({ tableId: 1, time: '17:00' })
+  })
+
+  it('rejects an empty body with 400', async () => {
+    const res = await request(app).patch('/api/bookings/1').send({})
+
+    expect(res.status).toBe(400)
+    expect(res.body).toEqual({ error: 'Nothing to update' })
+  })
+
+  it('rejects partySize 20 with 400', async () => {
+    const res = await request(app).patch('/api/bookings/1').send({ partySize: 20 })
+
+    expect(res.status).toBe(400)
+    expect(Object.keys(res.body.issues)).toEqual(['partySize'])
+  })
+
+  it('ignores guestName: it cannot be changed', async () => {
+    const res = await request(app)
+      .patch('/api/bookings/1')
+      .send({ partySize: 5, guestName: 'Hacker' })
+
+    expect(res.status).toBe(200)
+    expect(res.body.guestName).toBe('Andersson')
+
+    const after = await request(app).get('/api/bookings/1')
+    expect(after.body.guestName).toBe('Andersson')
+  })
+
+  it('rejects changing a cancelled booking with 409', async () => {
+    // Nilsson (id 3) is CANCELLED
+    const res = await request(app).patch('/api/bookings/3').send({ partySize: 2 })
+
+    expect(res.status).toBe(409)
+    expect(res.body).toEqual({ error: 'A cancelled booking cannot be changed' })
+  })
+
+  it('returns 404 when changing an unknown id', async () => {
+    const res = await request(app).patch('/api/bookings/99').send({ partySize: 2 })
+
+    expect(res.status).toBe(404)
+    expect(res.body).toEqual({ error: 'Booking not found' })
+  })
 })
