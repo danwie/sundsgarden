@@ -71,7 +71,59 @@ describe('M1 · POST /api/bookings', () => {
 })
 
 describe('M2 · double bookings and cancelling', () => {
-  it.todo('rejects a double booking with 409')
+  // Andersson: table 2, 2026-12-24, 19:00 (CONFIRMED)
+  const andersson = { guestName: 'Ek', partySize: 2, date: '2026-12-24', time: '19:00', tableId: 2 }
+
+  it('rejects a double booking with 409', async () => {
+    const res = await request(app).post('/api/bookings').send(andersson)
+
+    expect(res.status).toBe(409)
+    expect(res.body).toEqual({ error: 'That table is already booked at that time' })
+  })
+
+  it('allows the same table at a different time', async () => {
+    const res = await request(app).post('/api/bookings').send({ ...andersson, time: '21:00' })
+
+    expect(res.status).toBe(201)
+    expect(res.body).toMatchObject({ tableId: 2, time: '21:00', status: 'CONFIRMED' })
+  })
+
+  it('allows booking a slot whose booking was cancelled (Nilsson)', async () => {
+    // Nilsson: table 5, 2026-12-31, 21:00 (CANCELLED)
+    const res = await request(app)
+      .post('/api/bookings')
+      .send({ guestName: 'Ek', partySize: 2, date: '2026-12-31', time: '21:00', tableId: 5 })
+
+    expect(res.status).toBe(201)
+    expect(res.body).toMatchObject({ id: 4, status: 'CONFIRMED' })
+  })
+
+  it('journey: cancel Andersson, then book the free slot', async () => {
+    const cancel = await request(app).post('/api/bookings/1/cancel')
+    expect(cancel.status).toBe(200)
+    expect(cancel.body).toMatchObject({ id: 1, status: 'CANCELLED' })
+
+    const res = await request(app).post('/api/bookings').send(andersson)
+
+    expect(res.status).toBe(201)
+    expect(res.body).toMatchObject({ id: 4, tableId: 2, status: 'CONFIRMED' })
+  })
+
+  it('rejects cancelling twice with 409', async () => {
+    await request(app).post('/api/bookings/1/cancel').expect(200)
+
+    const res = await request(app).post('/api/bookings/1/cancel')
+
+    expect(res.status).toBe(409)
+    expect(res.body).toEqual({ error: 'Booking is already cancelled' })
+  })
+
+  it('returns 404 when cancelling an unknown id', async () => {
+    const res = await request(app).post('/api/bookings/99/cancel')
+
+    expect(res.status).toBe(404)
+    expect(res.body).toEqual({ error: 'Booking not found' })
+  })
 })
 
 describe('M3 · PATCH /api/bookings/:id', () => {
