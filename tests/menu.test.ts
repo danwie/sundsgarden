@@ -10,6 +10,8 @@ beforeEach(() => {
   app = createApp();
 });
 
+const newDish = { name: "Fish Soup", price: 95, category: "STARTER" };
+
 describe("E1 · GET /api/menu", () => {
   // Example to get you started
   it("returns all four dishes in the promised shape", async () => {
@@ -49,7 +51,22 @@ describe("E1 · GET /api/menu", () => {
 });
 
 describe("E2 · POST /api/menu", () => {
-  it.todo("creates a dish and returns 201");
+  it("creates a dish and returns 201 with id 5 and vegetarian false", async () => {
+    const res = await request(app).post("/api/menu").send(newDish);
+
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({ id: 5, ...newDish, vegetarian: false });
+    expect(() => DishSchema.parse(res.body)).not.toThrow();
+  });
+
+  it("shows five dishes in the list after adding one", async () => {
+    await request(app).post("/api/menu").send(newDish).expect(201);
+
+    const res = await request(app).get("/api/menu");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(5);
+  });
 });
 
 describe("E3 · GET /api/menu with filters", () => {
