@@ -38,16 +38,24 @@ const Login = () => {
     }
   };
 
-  const handleGithubSignIn = () => {
-    signInWithPopup(auth, githubProvider)
-      .then((result) => {
-        const loggedInUser = result.user;
-        console.log(loggedInUser);
-        setUser(loggedInUser);
-      })
-      .catch((error) => {
-        console.log("error", error.message);
-      });
+  const handleGithubLogin = async () => {
+    try {
+      const result = await signInWithPopup(auth, githubProvider);
+      const loggedInUser = result.user;
+      console.log("User:", loggedInUser);
+
+      // Retrieve the token
+      const token = await loggedInUser.getIdToken(true);
+      console.log("Token:", token);
+
+      // Save token to localStorage, same as the Google login
+      localStorage.setItem("token", token);
+
+      // Set the user in your application state
+      setUser(loggedInUser);
+    } catch (error) {
+      console.error("Error during GitHub sign-in:", error.message);
+    }
   };
 
   const doLogin = async (email, password) => {
@@ -132,7 +140,7 @@ const Login = () => {
       ) : (
         <div>
           <button onClick={handleGoogleSignIn}>Google Login</button>
-          <button onClick={handleGithubSignIn}>Github Login</button>
+          <button onClick={handleGithubLogin}>Github Login</button>
           <form onSubmit={handleEmailPasswordLogin}>
             <input
               type="email"
