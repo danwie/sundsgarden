@@ -16,3 +16,8 @@ The report lists every test with passed/failed status and how long it took. When
 
 **Which status code did you get for the product that does not exist? Is this the code you expected? Why?**
 I got 404 with the message "Requested item not found". Yes, I expected it because 404 means the resource does not exist. Another possible code would be 400 or 422 if the API rejected the id as invalid, but this API treats it as simply not found.
+
+## Exercise 4
+
+**Why is it important to test the wrong password and the missing token too, not only the happy path?**
+The happy path only shows that login works for the right user. If the API accepted a wrong password or let someone in without a token, anyone could read private data.
