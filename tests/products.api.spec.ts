@@ -24,3 +24,23 @@ test("first product has a name and a price", async ({ request }) => {
   expect(first.name).toBeTruthy();
   expect(first.price).toBeDefined();
 });
+
+test("GET /products/{id} returns the same name as in the list", async ({
+  request,
+}) => {
+  const listRes = await request.get("/products");
+  const list = await listRes.json();
+  const first = list.data[0];
+
+  const res = await request.get(`/products/${first.id}`);
+  expect(res.status()).toBe(200);
+  const product = await res.json();
+  expect(product.name).toBe(first.name);
+});
+
+test("GET /products/does-not-exist returns an error status", async ({
+  request,
+}) => {
+  const res = await request.get("/products/does-not-exist");
+  expect(res.status()).toBe(404);
+});
