@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
-const email = "customer@practicesoftwaretesting.com";
-const password = "welcome01";
+const email = "week15-test-123@example.com";
+const password = "Welcome-01-Test!";
 
 test("login with demo customer returns 200 and an access_token", async ({
   request,
@@ -14,7 +14,10 @@ test("login with demo customer returns 200 and an access_token", async ({
 
 test("login with wrong password is rejected", async ({ request }) => {
   const res = await request.post("/users/login", {
-    data: { email, password: "wrong-password" },
+    data: {
+      email: "nobody-" + Date.now() + "@example.com",
+      password: "wrong-password",
+    },
   });
   expect(res.status()).toBe(401);
 });

@@ -44,3 +44,23 @@ test("GET /products/does-not-exist returns an error status", async ({
   const res = await request.get("/products/does-not-exist");
   expect(res.status()).toBe(404);
 });
+
+test("GET /products?page=2 returns current_page 2", async ({ request }) => {
+  const res = await request.get("/products", { params: { page: 2 } });
+  expect(res.status()).toBe(200);
+  const body = await res.json();
+  expect(body.current_page).toBe(2);
+});
+
+test("page 1 and page 2 give different products", async ({ request }) => {
+  const res1 = await request.get("/products", { params: { page: 1 } });
+  const res2 = await request.get("/products", { params: { page: 2 } });
+  const body1 = await res1.json();
+  const body2 = await res2.json();
+
+  const ids1 = body1.data.map((p: { id: string }) => p.id);
+  const ids2 = body2.data.map((p: { id: string }) => p.id);
+
+  expect(ids2.length).toBeGreaterThan(0);
+  expect(ids2.some((id: string) => ids1.includes(id))).toBe(false);
+});

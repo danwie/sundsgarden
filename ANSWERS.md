@@ -21,3 +21,10 @@ I got 404 with the message "Requested item not found". Yes, I expected it becaus
 
 **Why is it important to test the wrong password and the missing token too, not only the happy path?**
 The happy path only shows that login works for the right user. If the API accepted a wrong password or let someone in without a token, anyone could read private data.
+
+Note: The shared demo account was locked (status 423, "contact the administrator"). I fixed it by using an unknown email in the wrong-password test and I also created a separate test account for the other login tests.
+
+## Exercise 5
+
+**Why does an API split a long list into pages?**
+If the API sent all products in one response it would be large and slow, and use a lot of server and network resources. With pages the client only gets a small part at a time, so responses are fast.
