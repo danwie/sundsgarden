@@ -11,3 +11,8 @@ When the page loads it sends a request to /products and shows the answer, so bot
 
 **What do you see in the report? How does it help when a test fails?**
 The report lists every test with passed/failed status and how long it took. When a test fails it shows the error, the expected and received values, and the failing line of code, so I can see what went wrong without guessing.
+
+## Exercise 3
+
+**Which status code did you get for the product that does not exist? Is this the code you expected? Why?**
+I got 404 with the message "Requested item not found". Yes, I expected it because 404 means the resource does not exist. Another possible code would be 400 or 422 if the API rejected the id as invalid, but this API treats it as simply not found.
